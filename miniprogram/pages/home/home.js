@@ -2,6 +2,7 @@
 const { SHOP } = require("../../utils/config");
 const mock = require("../../utils/mock");
 const cart = require("../../utils/cart");
+const cloudMedia = require("../../utils/cloudMedia");
 
 /**
  * 现在数据是本地假数据（同步返回），这里假装网络要走一会儿，
@@ -13,26 +14,36 @@ const FAKE_NETWORK_MS = 700;
 /** 下拉多少（px）算「拉够了」，要和 home.wxml 里的 refresher-threshold 保持一致 */
 const REFRESH_THRESHOLD = 80;
 
-/** 商品区块：想加新区块，在这里复制一段（id 对应 utils/mock.js 里的分类 id） */
-function buildSections() {
+/**
+ * 商品区块：想加新区块，在这里复制一段（id 对应 utils/mock.js 里的分类 id）
+ * 每个 list 都要用 cloudMedia.decorateAsync 过一遍，图片链接换好了再渲染。
+ */
+async function buildSections() {
   return [
+    {
+      id: "hotpot",
+      title: "火锅专区",
+      sub: "底料、蘸料、配菜，一锅齐活",
+      // 有实拍照片的商品：名字 / 规格 / 价格都在 utils/goods.js 里改
+      list: await cloudMedia.decorateAsync(mock.photoProducts),
+    },
     {
       id: "sauce",
       title: "家乡的味道",
       sub: "酱香一开，就是回家的味道",
-      list: mock.byIds(["p01", "p02", "p03", "p04"]),
+      list: await cloudMedia.decorateAsync(mock.byIds(["p01", "p02", "p03", "p04"])),
     },
     {
       id: "frozen",
       title: "速冻 · 面点",
       sub: "冰箱里囤着的，是团圆饭的味道",
-      list: mock.byIds(["p11", "p12", "p13", "p14"]),
+      list: await cloudMedia.decorateAsync(mock.byIds(["p11", "p12", "p13", "p14"])),
     },
     {
       id: "instant",
       title: "五分钟开饭",
       sub: "加个蛋，就是一顿热乎饭",
-      list: mock.byIds(["p15", "p16", "p17", "p18"]),
+      list: await cloudMedia.decorateAsync(mock.byIds(["p15", "p16", "p17", "p18"])),
     },
   ];
 }
@@ -63,11 +74,11 @@ Page({
   /** 拉首页数据（catShow 关掉时，就是「货已到」） */
   loadHome(withCat) {
     if (withCat) this.setData({ catShow: true });
-    setTimeout(() => {
+    setTimeout(async () => {
       this.setData({
-        banners: mock.banners,
-        navs: mock.categories,
-        sections: buildSections(),
+        banners: await cloudMedia.decorateAsync(mock.banners, ["image"]),
+        navs: await cloudMedia.decorateAsync(mock.categories, ["image"]),
+        sections: await buildSections(),
         catShow: false,
       });
     }, FAKE_NETWORK_MS);
@@ -84,11 +95,11 @@ Page({
   /** 松手后的下拉刷新：小猫去进货 */
   onRefresh() {
     this.setData({ refreshing: true, refreshText: "小猫正在进货…" });
-    setTimeout(() => {
+    setTimeout(async () => {
       this.setData({
-        banners: mock.banners,
-        navs: mock.categories,
-        sections: buildSections(),
+        banners: await cloudMedia.decorateAsync(mock.banners, ["image"]),
+        navs: await cloudMedia.decorateAsync(mock.categories, ["image"]),
+        sections: await buildSections(),
         refreshing: false,
         refreshText: "下拉，让小猫去进货",
       });
@@ -108,7 +119,9 @@ Page({
 
   /** 点分类 / 点「全部」→ 跳到分类页并定位 */
   onCategoryTap(e) {
-    const id = e.currentTarget.dataset.id;
+    let id = e.currentTarget.dataset.id;
+    // 「火锅专区」不是一个真实分类，点「全部」就跳到酱料调味
+    if (id === "hotpot") id = "sauce";
     try {
       wx.setStorageSync("xiangwei_active_cat", id);
     } catch (err) {

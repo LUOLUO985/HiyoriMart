@@ -1,9 +1,15 @@
 /**
  * 首页 / 分类页的占位数据
- * 现在 image 一律为空字符串 —— 页面会自动显示「图片占位框」。
- * 你之后只需要把图片放进 images/goods/，再把路径写到 image 字段即可，例如：
- *   image: "/images/goods/laoganma.png"
+ *
+ * 这个文件里：
+ *   - categories / banners / hotKeywords：分类、轮播图、搜索热词
+ *   - baseProducts：暂时没有实拍图的占位商品（image 为空 → 页面显示虚线占位框）
+ *   - photoProducts：★ 有实拍照片的商品，数据在 utils/goods.js，改商品名 / 价格去那里改
+ *   - image 字段一律存 cloud:// 云存储文件 ID，渲染前由 utils/cloudMedia.js
+ *     换成 https 链接（安卓才不会显示灰块），所以不要把 https 链接写进数据里。
  */
+
+const photoProducts = require("./goods");
 
 // ---------- 分类（金刚区 / 分类页左侧导航） ----------
 const categories = [
@@ -21,7 +27,7 @@ const categories = [
 
 // ---------- 首页轮播图 ----------
 // 优惠政策还没定，先只放一张「敬请期待」占位。
-// 以后要上活动：往数组里复制一段，把 image 填成图片路径即可（建议 750 × 340）。
+// 以后要上活动：往数组里复制一段，把 image 填成云存储 File ID（建议 750 × 340）。
 const banners = [
   { id: "b1", title: "敬请期待", sub: "更多优惠正在准备中", image: "" },
 ];
@@ -29,7 +35,7 @@ const banners = [
 // ---------- 商品 ----------
 // 价格先统一填 0（线上暂不展示真实售价），以后有实价再改这里的 price 即可。
 // 产地字段已经不用了，商品信息只保留：名称 / 规格 / 价格 / 角标 / 图片。
-const products = [
+const baseProducts = [
   { id: "p01", cat: "sauce", name: "老干妈风味豆豉油制辣椒", spec: "280g / 瓶", price: 0, badge: "招牌", image: "" },
   { id: "p02", cat: "sauce", name: "海天金标生抽", spec: "500ml / 瓶", price: 0, image: "" },
   { id: "p03", cat: "sauce", name: "王致和大块腐乳", spec: "250g / 瓶", price: 0, image: "" },
@@ -81,6 +87,9 @@ const products = [
   { id: "p40", cat: "daily", name: "陶瓷饭碗（4 只装）", spec: "4 只 / 套", price: 0, image: "" },
 ];
 
+// 全站商品 = 占位商品 + 有实拍图的商品（后者见文件顶部说明）
+const products = baseProducts.concat(photoProducts);
+
 // ---------- 搜索热词 ----------
 const hotKeywords = [
   "老干妈",
@@ -121,6 +130,7 @@ module.exports = {
   categories,
   banners,
   products,
+  photoProducts,
   hotKeywords,
   byCat,
   byIds,

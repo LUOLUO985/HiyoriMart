@@ -46,7 +46,13 @@ Component({
     },
 
     // 图裂了就回到占位框，不要一直等
-    onImgError() {
+    onImgError(event) {
+      // 排查用：控制台会打印到底是哪个地址没加载出来，方便复制给我看
+      console.warn(
+        "[goods-card] 图片加载失败：",
+        (event && event.detail && event.detail.errMsg) || "",
+        this.data.item && this.data.item.image
+      );
       if (!this.data.imgError) this.setData({ imgError: true, imgLoaded: true });
     },
 

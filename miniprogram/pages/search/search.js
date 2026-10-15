@@ -2,6 +2,7 @@
 const { SHOP } = require("../../utils/config");
 const mock = require("../../utils/mock");
 const cart = require("../../utils/cart");
+const cloudMedia = require("../../utils/cloudMedia");
 
 const HISTORY_KEY = "xiangwei_search_history";
 
@@ -104,11 +105,11 @@ Page({
       results: [],
     });
 
-    setTimeout(() => {
+    setTimeout(async () => {
       // 关键词可能在等待期间又被改了，只认最后一次
       if (this.data.keyword !== keyword) return;
       this.setData({
-        results: mock.search(keyword),
+        results: await cloudMedia.decorateAsync(mock.search(keyword)),
         searching: false,
       });
     }, SEARCH_MS);

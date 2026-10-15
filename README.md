@@ -25,13 +25,16 @@
 │   │   └── cat-loading/     # 🐱 橙黄小猫加载动画（全站统一的等待样式）
 │   ├── utils/
 │   │   ├── config.js        # 门店名、slogan、地址、电话、货币符号
-│   │   ├── mock.js          # 分类、轮播图、商品、热搜词（占位数据）
+│   │   ├── goods.js         # ★ 有实拍照片的商品：改商品名 / 规格 / 价格 / 分类
+│   │   ├── mock.js          # 分类、轮播图、占位商品、热搜词（goods.js 由它合并进来）
+│   │   ├── cloudMedia.js    # 云存储文件 ID → 可显示的 https 链接（安卓灰块问题）
 │   │   ├── cart.js          # 购物车数据层（本地缓存）
 │   │   └── cat-loading.js   # js 里随时开关「小猫加载」
 │   ├── images/
 │   │   ├── tabbar/          # 底部五个图标（普通态 + 选中态）
-│   │   ├── icons/           # 页面里用到的图标（目前只有搜索）
-│   │   └── goods/           # 商品图片放这里（目前为空）
+│   │   └── icons/           # 页面里用到的图标（目前只有搜索）
+│   │                        # 注意：项目里只放这类几 KB 的小图标，
+│   │                        # 商品照片一律走云存储，见下面「怎么加商品图片」
 │   └── pages/               # 五个 tab 页面
 ├── cloudfunctions/          # 云函数根目录（目前为空，详见里面的 README）
 └── project.config.json      # 开发者工具项目配置
@@ -94,23 +97,79 @@ catLoading.wrap(请求, "小猫正在结账…");              // 请求结束�
 > 好让动画露个脸。以后接真实接口时，把 `setTimeout` 换成请求即可，
 > 开 / 关加载的写法完全不用改。
 
+## ★ 怎么改商品名称和价格
+
+打开 [miniprogram/utils/goods.js](miniprogram/utils/goods.js)，每个商品就是一段，
+改完保存就生效，不用动别的文件：
+
+```js
+{
+  id: "p41",                      // 编号，别和别的重复
+  name: "海底捞 火锅蘸料（原味）",   // ★ 商品名称
+  spec: "120g / 袋",              // ★ 规格
+  price: 0,                       // ★ 价格，填数字，例如 4.5
+  badge: "",                      // 左上角角标，例如 "招牌" / "热卖"；不要就留空
+  cat: "sauce",                   // 分类 id（文件顶部有全部可选值）
+  photo: "01-haidilao-hotpot-….jpg", // 云存储里的文件名，别改
+}
+```
+
+> ⚠️ **商品照片不要放进项目里。** 小程序主包只有 2MB，照片塞进去会直接超包、上传失败。
+> 照片统一放 `WeChatProjects/亚超/云存储上传/`，上传到**微信云开发 → 存储**，项目里只存文件 ID。
+
 ## 怎么加商品图片
 
-1. 把图片放进 `miniprogram/images/goods/`，例如 `laoganma.png`。
-2. 打开 `miniprogram/utils/mock.js`，给对应商品补上 `image` 字段：
+### 已经接好的 18 个商品
 
-   ```js
-   { id: "p01", cat: "sauce", name: "老干妈风味豆豉油制辣椒", spec: "280g / 瓶",
-     price: 0, badge: "招牌", image: "/images/goods/laoganma.png" }
-   ```
+你拍的 18 张照片已经写进项目了：文件 ID 在 [miniprogram/utils/goods.js](miniprogram/utils/goods.js)，
+首页最上面多了一个「火锅专区」区块，分类页的「酱料调味 / 方便速食 / 肉类海鲜」里也能看到。
 
-   > 商品现在只有 名称 / 规格 / 价格 / 角标 / 图片 五个字段：价格统一填 `0`
-   > （线上暂不展示真实售价），产地字段已去掉。
+图片显示链路：数据里存 `cloud://` 文件 ID → [cloudMedia.js](miniprogram/utils/cloudMedia.js)
+在渲染前换成 https 链接 → `<image>` 显示。
 
-3. 保存即可，页面里的虚线占位框会自动换成图片。
+### 图片是怎么加载的
 
-轮播图同理：给 `banners` 里的 `image` 填路径（建议 750 × 340 px）。
-分类图标：给 `categories` 里的 `image` 填路径，会替换掉现在的 emoji。
+[cloudMedia.js](miniprogram/utils/cloudMedia.js) 的规则：
+
+1. 页面渲染前先 `await cloudMedia.decorateAsync(...)`，内部调 `wx.cloud.getTempFileURL`
+   把 `cloud://` 文件 ID 换成官方 https 临时链接，再交给 `<image>`；
+2. 链接会缓存在模块里，同一会话内不会重复请求；换不到时退回 `cloud://`，但绝不返回坏地址。
+
+这两件事都**不要**做：
+
+- ❌ **别把 `cloud://` 直接写进 `<image src>`**。本机实测（开发者工具 3.17.4）渲染层会把它
+  当成相对路径，跑去组件目录下找本地文件，报
+  `ENOENT .../components/goods-card/cloud:/...` + 渲染层 500，图片全挂：
+
+  ```
+  onProxyError /__pageframe__/components/goods-card/cloud://cloud1-…/%E4%BA%91…/01-….jpg
+  ```
+
+- ❌ **别自己拼 `https://<存储桶>.tcb.qcloud.la/<路径>`**。该域名要签名 / 数据万象，
+  实测匿名直连返回 403。
+
+> 数据里始终保存 `cloud://` 文件 ID，https 临时链接只在渲染时用、**不要**写回数据（会过期）。
+> 云存储权限要设成「所有用户可读」（云开发控制台 → 存储 → 权限设置），
+> 否则别人（不是创建者）打开小程序会看不到图。
+> [cloudMedia.js](miniprogram/utils/cloudMedia.js) 里的 `USE_CDN_RESIZE` 保持 `false`：
+> 当前环境**没有开通数据万象（图片处理服务）**，开了 `imageMogr2` 参数会 403。
+
+### 以后加新照片
+
+1. 图片传到云存储（建议 1:1、800 × 800 以内、单张 150KB 左右），
+   文件名别用空格，例如 `19-lao-gan-ma-chili-280g.jpg`；
+2. 打开 [miniprogram/utils/goods.js](miniprogram/utils/goods.js)，复制一段商品，
+   把 `id`、`name`、`spec`、`price`、`cat`、`photo` 改成新的即可（`photo` 就是文件名）；
+3. 保存后页面自动显示，不用改其他文件。
+
+轮播图同理：给 [mock.js](miniprogram/utils/mock.js) 里 `banners` 的 `image` 填云端文件 ID
+（尺寸建议 750 × 340 px），页面会自动解析。分类图标：给 `categories` 的 `image` 填文件 ID，
+会替换掉现在的 emoji。
+
+> 唯二必须留在项目里的图片是 `miniprogram/images/` 下的 11 个小图标：
+> `tabbar/` 的 10 个底部导航图标 + `icons/search.png`。
+> 微信规定 tabBar 的 `iconPath` 只能是项目内的本地文件，不支持网络地址或云存储。
+> 它们都是几 KB 的图标，合计不到 50KB。
 
 ## 怎么加商品区块（首页往下拉更多内容）
 

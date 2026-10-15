@@ -2,6 +2,7 @@
 const { SHOP } = require("../../utils/config");
 const mock = require("../../utils/mock");
 const cart = require("../../utils/cart");
+const cloudMedia = require("../../utils/cloudMedia");
 
 const CATS = mock.categories;
 
@@ -60,9 +61,9 @@ Page({
     wx.setNavigationBarTitle({ title: cat.name });
 
     if (!needWait) return;
-    setTimeout(() => {
+    setTimeout(async () => {
       this.setData({
-        goods: mock.byCat(cat.id),
+        goods: await cloudMedia.decorateAsync(mock.byCat(cat.id)),
         switching: false,
       });
     }, SWITCH_MS);

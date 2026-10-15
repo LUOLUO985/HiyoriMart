@@ -1,6 +1,7 @@
 // pages/cart/cart.js —— 购物车
 const { SHOP } = require("../../utils/config");
 const cart = require("../../utils/cart");
+const cloudMedia = require("../../utils/cloudMedia");
 
 Page({
   data: {
@@ -30,11 +31,16 @@ Page({
     setTimeout(() => this.setData({ catShow: false }), 520);
   },
 
-  /** 用最新数据刷新页面 + 角标 */
-  apply(items) {
+  /** 用最新数据刷新页面 + 角标（图片链接换好再渲染） */
+  async apply(items) {
     const list = items || cart.list();
     cart.refreshBadge(list);
-    this.setData({ items: list, sum: cart.summary(list) });
+    // 购物车里的 image 存的是 cloud:// 文件 ID，渲染前统一换成 https 链接
+    const decorated = await cloudMedia.decorateAsync(list);
+    this.setData({
+      items: decorated,
+      sum: cart.summary(list),
+    });
   },
 
   refresh() {
