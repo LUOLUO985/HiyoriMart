@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "店主入口",
+  "backgroundColor": "#FBF3E8",
+  "usingComponents": {
+    "cat-loading": "/components/cat-loading/index"
+  }
+}

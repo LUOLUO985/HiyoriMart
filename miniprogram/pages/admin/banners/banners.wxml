@@ -1,0 +1,62 @@
+<!--pages/admin/banners/banners.wxml 店主：首页轮播图-->
+<view class="bn">
+  <view wx:if="{{denied}}" class="empty">
+    <view class="empty-ico">🔒</view>
+    <view class="empty-title">{{L.notAdminTitle}}</view>
+    <view class="empty-desc">{{L.notAdminDesc}}</view>
+    <view class="btn-brand bn-empty-btn" bindtap="onGoLogin">{{L.pinGo}}</view>
+  </view>
+
+  <view wx:elif="{{loadError}}" class="empty">
+    <view class="empty-ico">📡</view>
+    <view class="empty-title">{{L.offlineTitle}}</view>
+    <view class="empty-desc">{{loadError}}</view>
+    <view class="btn-ghost bn-empty-btn" bindtap="onRetry">{{L.retry}}</view>
+  </view>
+
+  <block wx:elif="{{!loading}}">
+    <view class="bn-tip">{{L.bnTip}}</view>
+
+    <view wx:for="{{list}}" wx:key="id" class="bn-card {{item.on ? '' : 'off'}}">
+      <!-- 和首页一模一样的卡片 -->
+      <view class="bn-slide banner-item" data-id="{{item.id}}" bindtap="onEdit">
+        <block wx:if="{{item.image}}">
+          <image class="banner-img" src="{{item.image}}" mode="aspectFill" />
+          <view wx:if="{{item.title}}" class="banner-cap">
+            <view class="banner-title">{{item.title}}</view>
+            <view wx:if="{{item.sub}}" class="banner-sub">{{item.sub}}</view>
+          </view>
+        </block>
+        <view wx:else class="banner-txt banner-txt--{{item.tone}}">
+          <view class="banner-title">{{item.title}}</view>
+          <view class="banner-sub">{{item.sub}}</view>
+          <view wx:if="{{item.link}}" class="banner-go">{{L.bnMore}}</view>
+        </view>
+        <view class="bn-no">{{index + 1}}</view>
+      </view>
+
+      <view class="bn-bar">
+        <view class="bn-meta">
+          <text class="bn-link">{{item.linkText}}</text>
+        </view>
+        <view class="bn-move">
+          <text class="bn-btn {{index === 0 ? 'dis' : ''}}" data-index="{{index}}" data-dir="-1" bindtap="onMove">↑ {{L.bnUp}}</text>
+          <text class="bn-btn {{index === list.length - 1 ? 'dis' : ''}}" data-index="{{index}}" data-dir="1" bindtap="onMove">↓ {{L.bnDown}}</text>
+        </view>
+        <view class="bn-switch">
+          <switch checked="{{item.on}}" color="#c25a2e" data-index="{{index}}" bindchange="onToggle" />
+          <text class="bn-switch-txt">{{item.on ? L.bnShown : L.bnHidden}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{!list.length}}" class="empty">
+      <view class="empty-ico">🖼️</view>
+      <view class="empty-title">{{L.bnEmpty}}</view>
+    </view>
+
+    <view class="bn-bottom safe-bottom">
+      <view class="btn-brand" bindtap="onAdd">{{L.bnAdd}}</view>
+    </view>
+  </block>
+</view>

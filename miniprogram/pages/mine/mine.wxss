@@ -139,6 +139,28 @@
   align-items: center;
 }
 
+.mine-order-ico {
+  position: relative;
+}
+
+/* 待自提数量小红点 */
+.mine-order-n {
+  position: absolute;
+  top: -10rpx;
+  left: 34rpx;
+  min-width: 32rpx;
+  height: 32rpx;
+  line-height: 32rpx;
+  padding: 0 8rpx;
+  border-radius: 16rpx;
+  background: var(--brand);
+  color: #fff;
+  font-size: 20rpx;
+  text-align: center;
+  box-sizing: border-box;
+  border: 2rpx solid #fff;
+}
+
 .mine-order-emoji {
   font-size: 44rpx;
   line-height: 1;
@@ -193,4 +215,48 @@
   font-size: 25rpx;
   color: #a5805f;
   line-height: 1.8;
+  white-space: pre-line;
+}
+
+/* ===== 语言 / Language ===== */
+.mine-lang {
+  display: flex;
+  align-items: center;
+  padding: 24rpx 28rpx;
+}
+
+.lang-seg {
+  flex: none;
+  display: flex;
+  padding: 6rpx;
+  border-radius: 34rpx;
+  background: #f8f1e7;
+}
+
+.lang-seg-opt {
+  min-width: 120rpx;
+  height: 56rpx;
+  line-height: 56rpx;
+  padding: 0 20rpx;
+  border-radius: 28rpx;
+  text-align: center;
+  font-size: 25rpx;
+  color: var(--ink-2);
+}
+
+.lang-seg-opt.on {
+  background: linear-gradient(135deg, #d2703f, var(--brand));
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 6rpx 14rpx rgba(194, 90, 46, 0.25);
+}
+
+/* 店主入口：放在最底下，不打扰顾客 */
+.mine-owner {
+  text-align: center;
+  font-size: 22rpx;
+  color: var(--ink-3);
+  padding: 0 0 60rpx;
+  margin-top: -40rpx;
+  text-decoration: underline;
 }

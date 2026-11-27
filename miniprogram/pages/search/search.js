@@ -1,36 +1,64 @@
 // pages/search/search.js —— 搜索
-const { SHOP } = require("../../utils/config");
-const mock = require("../../utils/mock");
+const api = require("../../utils/api");
 const cart = require("../../utils/cart");
-const cloudMedia = require("../../utils/cloudMedia");
+const i18n = require("../../utils/i18n");
+const product = require("../../utils/product");
 
 const HISTORY_KEY = "xiangwei_search_history";
 
-// 假数据是同步的，这里留一点时间给「小猫找货」；接真实接口后可删。
-const SEARCH_MS = 420;
-
 Page({
   data: {
-    shop: SHOP,
+    L: {},
+    lang: "zh",
+    shop: {},
     keyword: "",
     history: [],           // 最近搜索
-    hot: mock.hotKeywords, // 热门关键词
+    hot: [],               // 热门关键词（后端 hot_keyword 表，按当前语言显示）
     results: [],
+    total: 0,
+    countText: "",
+    emptyTitle: "",
     searched: false,
     searching: false,      // 搜索中：小猫在货架间找
-
-    // ---------- 小猫加载（整屏，留给以后的网络等待） ----------
-    catShow: false,
-    catText: "小猫正在找货…",
-    catSub: "",
   },
 
-  onLoad() {
+  async onLoad() {
+    i18n.apply(this, "search");
     this.loadHistory();
+    try {
+      this._hot = await api.getHotKeywords();
+      this.renderHot();
+    } catch (err) {
+      console.error("[search] 热搜加载失败：", err);
+    }
   },
 
   onShow() {
+    wx.showShareMenu({ menus: ["shareAppMessage", "shareTimeline"] });
     cart.refreshBadge();
+    if (i18n.apply(this, "search")) {
+      this.renderHot();
+      this.renderResults();
+    }
+  },
+
+  renderHot() {
+    this.setData({ hot: (this._hot || []).map((k) => i18n.pick(k, "keyword")) });
+  },
+
+  renderResults() {
+    if (!this.data.searched) return;
+    const list = this._results || [];
+    const total = this._total || 0;
+    this.setData({
+      results: product.viewList(list),
+      total,
+      countText:
+        total > list.length
+          ? i18n.t("search.resultMore", { n: list.length })
+          : i18n.t("search.resultCount", { n: total }),
+      emptyTitle: i18n.t("search.emptyTitle", { kw: this.data.keyword }),
+    });
   },
 
   loadHistory() {
@@ -70,13 +98,17 @@ Page({
   },
 
   onClearKeyword() {
-    this.setData({ keyword: "", results: [], searched: false, searching: false });
+    this._results = [];
+    this._total = 0;
+    this.setData({ keyword: "", results: [], total: 0, searched: false, searching: false });
   },
 
   onClearHistory() {
     wx.showModal({
-      title: "清空搜索记录",
-      content: "确定要清空最近搜索吗？",
+      title: this.data.L.clearTitle,
+      content: this.data.L.clearContent,
+      confirmText: i18n.t("cart.confirm"),
+      cancelText: i18n.t("cart.cancel"),
       confirmColor: "#c25a2e",
       success: (res) => {
         if (!res.confirm) return;
@@ -91,28 +123,30 @@ Page({
   },
 
   /** 搜之前先让小猫在货架间跑一趟 */
-  doSearch(rawKeyword) {
+  async doSearch(rawKeyword) {
     const keyword = String(rawKeyword || "").trim();
     if (!keyword) {
-      wx.showToast({ title: "请先输入关键词", icon: "none" });
+      wx.showToast({ title: this.data.L.needKeyword, icon: "none" });
       return;
     }
     this.saveHistory(keyword);
-    this.setData({
-      keyword,
-      searched: true,
-      searching: true,
-      results: [],
-    });
+    this._results = [];
+    this._total = 0;
+    this.setData({ keyword, searched: true, searching: true, results: [], total: 0 });
 
-    setTimeout(async () => {
+    try {
+      const res = await api.searchProducts(keyword);
       // 关键词可能在等待期间又被改了，只认最后一次
       if (this.data.keyword !== keyword) return;
-      this.setData({
-        results: await cloudMedia.decorateAsync(mock.search(keyword)),
-        searching: false,
-      });
-    }, SEARCH_MS);
+      this._results = res.list || [];
+      this._total = res.total || 0;
+      this.renderResults();
+    } catch (err) {
+      wx.showToast({ title: this.data.L.failed, icon: "none" });
+      console.error("[search] 搜索失败：", err);
+    } finally {
+      if (this.data.keyword === keyword) this.setData({ searching: false });
+    }
   },
 
   onAdd(e) {
@@ -120,11 +154,21 @@ Page({
   },
 
   onGoods(e) {
-    console.log("商品 id:", e.currentTarget.dataset.id);
-    wx.showToast({ title: "商品详情页开发中", icon: "none" });
+    wx.navigateTo({ url: "/pages/goods/goods?id=" + e.currentTarget.dataset.id });
   },
 
   onGoCategory() {
     wx.switchTab({ url: "/pages/category/category" });
+  },
+
+  onShareAppMessage() {
+    return {
+      title: this.data.shop.name + " · " + this.data.shop.slogan,
+      path: "/pages/search/search",
+    };
+  },
+
+  onShareTimeline() {
+    return { title: this.data.shop.name + " · " + this.data.shop.slogan };
   },
 });

@@ -1,0 +1,28 @@
+<!--pages/admin/pin/pin.wxml 店主密码入口-->
+<view class="pin">
+  <view class="pin-card">
+    <view class="pin-ico">🔑</view>
+    <view class="pin-title">{{L.pinTitle}}</view>
+    <view class="pin-desc">{{L.pinDesc}}</view>
+
+    <input
+      class="pin-input {{error ? 'err' : ''}}"
+      type="text"
+      password
+      maxlength="32"
+      focus
+      value="{{pin}}"
+      placeholder="{{L.pinPh}}"
+      placeholder-class="pin-ph"
+      confirm-type="done"
+      bindinput="onInput"
+      bindconfirm="onSubmit"
+    />
+    <view class="pin-error">{{error}}</view>
+
+    <view class="btn-brand pin-btn {{busy ? 'disabled' : ''}}" bindtap="onSubmit">{{L.pinSubmit}}</view>
+    <view class="pin-note">{{L.pinNote}}</view>
+  </view>
+</view>
+
+<cat-loading id="cat-loading" mode="page" show="{{catShow}}" text="{{L.pinChecking}}" />

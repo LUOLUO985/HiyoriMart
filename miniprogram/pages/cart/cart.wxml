@@ -4,44 +4,49 @@
   <!-- 顶部 -->
   <view class="cart-top" wx:if="{{items.length}}">
     <view>
-      <text class="cart-title">购物车</text>
-      <text class="cart-count">共 {{sum.count}} 件</text>
+      <text class="cart-title">{{L.title}}</text>
+      <text class="cart-count">{{countText}}</text>
     </view>
-    <text class="cart-clear" bindtap="onClear">清空</text>
+    <text class="cart-clear" bindtap="onClear">{{L.clear}}</text>
   </view>
 
   <!-- ===== 空购物车 ===== -->
   <view wx:if="{{!items.length}}" class="empty">
-    <view class="empty-ico">🧺</view>
-    <view class="empty-title">购物车还是空的</view>
-    <view class="empty-desc">去挑几样家乡的味道，凑一顿热乎饭</view>
-    <view class="btn-brand empty-btn" bindtap="onGoHome">去逛逛</view>
+    <view class="empty-ico">📝</view>
+    <view class="empty-title">{{L.emptyTitle}}</view>
+    <view class="empty-desc">{{L.emptyDesc}}</view>
+    <view class="btn-brand empty-btn" bindtap="onGoHome">{{L.goShopping}}</view>
   </view>
 
   <!-- ===== 商品列表 ===== -->
   <view wx:else class="cart-list">
-    <view class="cart-card" wx:for="{{items}}" wx:key="id">
+    <view class="cart-card" wx:for="{{items}}" wx:key="id" data-id="{{item.id}}" bindtap="onGoods">
       <view class="cart-check {{item.checked ? 'on' : ''}}" data-id="{{item.id}}" catchtap="onToggle">
         <text wx:if="{{item.checked}}">✓</text>
       </view>
 
       <!-- 商品图片位 -->
       <view class="cart-media">
-        <image wx:if="{{item.image}}" class="cart-img" src="{{item.image}}" mode="aspectFill" />
+        <image wx:if="{{item.thumb}}" class="cart-img" src="{{item.thumb}}" mode="aspectFill" />
         <view wx:else class="cart-ph">
-          <text class="cart-ph-txt">商品图</text>
+          <text class="cart-ph-txt">🧺</text>
         </view>
       </view>
 
       <view class="cart-info">
-        <view class="cart-name">{{item.name}}</view>
-        <view class="cart-spec">{{item.spec}}</view>
+        <view class="cart-name">{{item.title}}</view>
+        <view class="cart-spec">
+          <text wx:if="{{item.specText}}">{{item.specText}}</text>
+          <text wx:if="{{item.promoText && !item.onSale}}" class="cart-promo">{{item.promoText}}</text>
+        </view>
         <view class="cart-line">
-          <view class="cart-price">
+          <view wx:if="{{item.hasPrice}}" class="cart-price">
             <text class="cart-cur">{{shop.currency}}</text>
-            <text class="cart-num">{{item.price}}</text>
+            <text class="cart-num">{{item.priceText}}</text>
+            <text wx:if="{{item.origText}}" class="cart-orig">{{shop.currency}}{{item.origText}}</text>
           </view>
-          <view class="stepper">
+          <view wx:else class="cart-ask">{{L.askInStore}}</view>
+          <view class="stepper" catchtap="noop">
             <view class="step-btn" data-id="{{item.id}}" catchtap="onMinus">−</view>
             <text class="step-num">{{item.count}}</text>
             <view class="step-btn step-btn--on" data-id="{{item.id}}" catchtap="onPlus">＋</view>
@@ -49,10 +54,11 @@
         </view>
       </view>
 
-      <text class="cart-del" data-id="{{item.id}}" catchtap="onRemove">删除</text>
+      <text class="cart-del" data-id="{{item.id}}" catchtap="onRemove">{{L.remove}}</text>
     </view>
 
-    <view class="cart-tip">价格与库存以门店实际为准</view>
+    <view class="cart-tip" wx:if="{{hasPromo}}">{{L.multiBuyNote}}</view>
+    <view class="cart-tip">{{L.priceNote}}</view>
   </view>
 
   <!-- ===== 结算栏 ===== -->
@@ -61,13 +67,13 @@
       <view class="cart-check {{sum.allChecked ? 'on' : ''}}">
         <text wx:if="{{sum.allChecked}}">✓</text>
       </view>
-      <text class="cart-bar-all-txt">全选</text>
+      <text class="cart-bar-all-txt">{{L.selectAll}}</text>
     </view>
     <view class="cart-bar-total">
-      <text class="cart-bar-label">合计</text>
+      <text class="cart-bar-label">{{L.total}}</text>
       <text class="cart-bar-amount">{{shop.currency}}{{sum.amountText}}</text>
     </view>
-    <view class="cart-bar-btn" bindtap="onCheckout">结算({{sum.checkedCount}})</view>
+    <view class="cart-bar-btn" bindtap="onCheckout">{{checkoutText}}</view>
   </view>
 </view>
 
@@ -76,6 +82,6 @@
   id="cat-loading"
   mode="page"
   show="{{catShow}}"
-  text="{{catText}}"
-  sub="{{catSub}}"
+  text="{{L.catText}}"
+  sub="{{L.catSub}}"
 />

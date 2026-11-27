@@ -1,0 +1,85 @@
+<!--pages/orders/orders.wxml 我的订单：待自提 / 已完成 / 全部订单-->
+<view class="od-page">
+
+  <!-- 顶部切换 -->
+  <view class="od-tabs">
+    <view
+      class="od-tab {{tab === item.id ? 'on' : ''}}"
+      wx:for="{{tabs}}"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="onTab"
+    >
+      <text>{{item.name}}</text>
+      <text wx:if="{{item.n}}" class="od-tab-n">{{item.n}}</text>
+    </view>
+  </view>
+
+  <!-- 空 -->
+  <view wx:if="{{!list.length}}" class="empty">
+    <view class="empty-ico">📋</view>
+    <view class="empty-title">{{emptyTitle}}</view>
+    <view class="empty-desc">{{L.emptyDesc}}</view>
+    <view class="btn-brand od-empty-btn" bindtap="onGoCart">{{L.goCart}}</view>
+  </view>
+
+  <!-- 清单 -->
+  <view wx:else class="od-list">
+    <view class="od-card {{order.statusClass === 'cancelled' ? 'is-cancelled' : ''}}" wx:for="{{list}}" wx:key="id" wx:for-item="order">
+      <view class="od-head">
+        <view class="od-head-txt">
+          <text class="od-no">{{order.noText}}</text>
+          <text class="od-time">{{order.timeText}}</text>
+        </view>
+        <text class="od-status {{order.statusClass}}">{{order.statusText}}</text>
+      </view>
+
+      <view
+        class="od-item"
+        wx:for="{{order.items}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="onGoods"
+        hover-class="tap-dim"
+      >
+        <view class="od-media">
+          <image wx:if="{{item.thumb}}" class="od-img" src="{{item.thumb}}" mode="aspectFill" />
+          <text wx:else class="od-ph">🧺</text>
+        </view>
+        <view class="od-info">
+          <view class="od-name">{{item.title}}</view>
+          <view class="od-spec" wx:if="{{item.specText}}">{{item.specText}}</view>
+        </view>
+        <view class="od-right">
+          <view wx:if="{{item.hasPrice}}" class="od-price">{{shop.currency}}{{item.priceText}}</view>
+          <view wx:else class="od-ask">{{L.askInStore}}</view>
+          <view class="od-qty">×{{item.count}}</view>
+        </view>
+      </view>
+
+      <view class="od-foot">
+        <view class="od-sum">
+          <text class="od-count">{{order.countText}}</text>
+          <text class="od-label">{{L.total}}</text>
+          <text class="od-amount">{{shop.currency}}{{order.amountText}}</text>
+        </view>
+        <view
+          wx:if="{{order.pickup}}"
+          class="od-btn-ghost"
+          data-id="{{order.id}}"
+          bindtap="onCancel"
+          hover-class="tap-dim"
+        >{{L.cancelList}}</view>
+        <view
+          wx:if="{{order.pickup}}"
+          class="od-btn"
+          data-id="{{order.id}}"
+          bindtap="onComplete"
+          hover-class="tap-dim"
+        >{{L.complete}}</view>
+      </view>
+    </view>
+
+    <view class="od-note">{{L.priceNote}}</view>
+  </view>
+</view>

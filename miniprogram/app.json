@@ -4,13 +4,20 @@
     "pages/category/category",
     "pages/search/search",
     "pages/cart/cart",
-    "pages/mine/mine"
+    "pages/mine/mine",
+    "pages/goods/goods",
+    "pages/orders/orders",
+    "pages/admin/products/products",
+    "pages/admin/edit/edit",
+    "pages/admin/pin/pin",
+    "pages/admin/banners/banners",
+    "pages/admin/banner-edit/banner-edit"
   ],
   "window": {
     "backgroundColor": "#FBF3E8",
     "backgroundTextStyle": "dark",
     "navigationBarBackgroundColor": "#FBF3E8",
-    "navigationBarTitleText": "Hiyori亚超",
+    "navigationBarTitleText": "Hiyori 好物记",
     "navigationBarTextStyle": "black"
   },
   "tabBar": {
@@ -39,7 +46,7 @@
       },
       {
         "pagePath": "pages/cart/cart",
-        "text": "购物车",
+        "text": "清单",
         "iconPath": "images/tabbar/cart.png",
         "selectedIconPath": "images/tabbar/cart-on.png"
       },

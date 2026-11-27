@@ -1,0 +1,261 @@
+/* pages/orders/orders.wxss */
+.od-page {
+  padding-bottom: 40rpx;
+  padding-bottom: calc(40rpx + env(safe-area-inset-bottom));
+}
+
+/* ===== 顶部切换 ===== */
+.od-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  background: rgba(251, 243, 232, 0.97);
+  padding: 12rpx 24rpx 0;
+  border-bottom: 2rpx solid var(--line);
+}
+
+.od-tab {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 84rpx;
+  font-size: 28rpx;
+  color: var(--ink-2);
+  border-bottom: 4rpx solid transparent;
+}
+
+.od-tab.on {
+  color: var(--brand);
+  font-weight: 600;
+  border-bottom-color: var(--brand);
+}
+
+.od-tab-n {
+  min-width: 32rpx;
+  height: 32rpx;
+  line-height: 32rpx;
+  padding: 0 8rpx;
+  margin-left: 8rpx;
+  border-radius: 16rpx;
+  background: var(--brand);
+  color: #fff;
+  font-size: 20rpx;
+  font-weight: 400;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.od-empty-btn {
+  margin-top: 44rpx;
+  width: 320rpx;
+}
+
+/* ===== 清单卡片 ===== */
+.od-list {
+  padding: 24rpx 24rpx 0;
+}
+
+.od-card {
+  background: var(--card);
+  border-radius: var(--r);
+  box-shadow: var(--shadow);
+  margin-bottom: 24rpx;
+  overflow: hidden;
+}
+
+.od-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24rpx 26rpx 18rpx;
+  border-bottom: 2rpx solid var(--line);
+}
+
+.od-head-txt {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.od-no {
+  font-size: 28rpx;
+  font-weight: 600;
+  letter-spacing: 1rpx;
+}
+
+.od-time {
+  font-size: 22rpx;
+  color: var(--ink-3);
+  margin-top: 6rpx;
+}
+
+.od-status {
+  flex: none;
+  height: 44rpx;
+  line-height: 44rpx;
+  padding: 0 18rpx;
+  border-radius: 22rpx;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: 22rpx;
+}
+
+.od-status.done {
+  background: #e8efe2;
+  color: var(--leaf);
+}
+
+.od-status.cancelled {
+  background: #f1ece6;
+  color: var(--ink-3);
+}
+
+/* 已取消的清单整体淡一点 */
+.od-card.is-cancelled .od-item,
+.od-card.is-cancelled .od-amount {
+  opacity: 0.55;
+}
+
+/* 商品行 */
+.od-item {
+  display: flex;
+  align-items: center;
+  padding: 18rpx 26rpx;
+}
+
+.od-media {
+  width: 104rpx;
+  height: 104rpx;
+  flex: none;
+  border-radius: 14rpx;
+  overflow: hidden;
+  background: linear-gradient(135deg, #fbeee1 0%, #f4e1cc 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.od-img {
+  width: 100%;
+  height: 100%;
+}
+
+.od-ph {
+  font-size: 34rpx;
+  opacity: 0.55;
+}
+
+.od-info {
+  flex: 1;
+  min-width: 0;
+  margin: 0 20rpx;
+}
+
+.od-name {
+  font-size: 26rpx;
+  line-height: 1.35;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.od-spec {
+  font-size: 22rpx;
+  color: var(--ink-3);
+  margin-top: 6rpx;
+}
+
+.od-right {
+  flex: none;
+  text-align: right;
+}
+
+.od-price {
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+.od-ask {
+  font-size: 22rpx;
+  color: var(--ink-3);
+}
+
+.od-qty {
+  font-size: 22rpx;
+  color: var(--ink-3);
+  margin-top: 6rpx;
+}
+
+/* 底部合计 + 完成自提 */
+.od-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 18rpx 26rpx 24rpx;
+  border-top: 2rpx solid var(--line);
+}
+
+.od-sum {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+}
+
+.od-count {
+  font-size: 22rpx;
+  color: var(--ink-3);
+  margin-right: 16rpx;
+}
+
+.od-label {
+  font-size: 24rpx;
+  color: var(--ink-2);
+  margin-right: 6rpx;
+}
+
+.od-amount {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: var(--brand);
+}
+
+.od-btn {
+  flex: none;
+  height: 64rpx;
+  line-height: 64rpx;
+  padding: 0 30rpx;
+  margin-left: 24rpx;
+  border-radius: 32rpx;
+  background: linear-gradient(135deg, #d2703f, var(--brand));
+  color: #fff;
+  font-size: 26rpx;
+  box-shadow: 0 6rpx 14rpx rgba(194, 90, 46, 0.25);
+}
+
+.od-btn-ghost {
+  flex: none;
+  height: 60rpx;
+  line-height: 60rpx;
+  padding: 0 26rpx;
+  margin-left: 24rpx;
+  border-radius: 32rpx;
+  border: 2rpx solid #dccab6;
+  color: var(--ink-2);
+  font-size: 26rpx;
+}
+
+.od-btn-ghost + .od-btn {
+  margin-left: 16rpx;
+}
+
+.od-note {
+  text-align: center;
+  font-size: 22rpx;
+  color: var(--ink-3);
+  padding: 8rpx 40rpx 20rpx;
+  line-height: 1.5;
+}

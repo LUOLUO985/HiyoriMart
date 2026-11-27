@@ -1,0 +1,97 @@
+/* styles/banner.wxss —— 首页轮播图的一张卡片（首页和店主「轮播图」预览共用，保证看到的一样） */
+.banner-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 28rpx;
+}
+
+/* 文字版轮播（没有配图片时） */
+.banner-txt {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 48rpx;
+  border-radius: 28rpx;
+  overflow: hidden;
+  color: #fff8f0;
+}
+
+.banner-txt::after {
+  content: "";
+  position: absolute;
+  right: -90rpx;
+  bottom: -120rpx;
+  width: 360rpx;
+  height: 360rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.banner-txt--warm {
+  background: linear-gradient(135deg, #d98a4e 0%, #c25a2e 100%);
+}
+
+.banner-txt--red {
+  background: linear-gradient(135deg, #d4553a 0%, #a8321d 100%);
+}
+
+.banner-txt--gold {
+  background: linear-gradient(135deg, #e3ae52 0%, #c9802a 100%);
+}
+
+.banner-title {
+  position: relative;
+  z-index: 1;
+  font-size: 44rpx;
+  font-weight: 600;
+  letter-spacing: 2rpx;
+  line-height: 1.25;
+}
+
+.banner-sub {
+  position: relative;
+  z-index: 1;
+  font-size: 25rpx;
+  margin-top: 14rpx;
+  opacity: 0.92;
+  line-height: 1.4;
+}
+
+.banner-go {
+  position: relative;
+  z-index: 1;
+  align-self: flex-start;
+  margin-top: 24rpx;
+  padding: 8rpx 24rpx;
+  border-radius: 26rpx;
+  background: rgba(255, 255, 255, 0.24);
+  font-size: 22rpx;
+}
+
+/* 有图片又填了标题：标题叠在图片下方，带渐变底保证看得清 */
+.banner-cap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 60rpx 36rpx 28rpx;
+  border-radius: 0 0 28rpx 28rpx;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(30, 18, 10, 0.62) 100%);
+  color: #fff;
+}
+
+.banner-cap .banner-title {
+  font-size: 38rpx;
+}
+
+.banner-cap .banner-sub {
+  margin-top: 6rpx;
+}
+
+.banner-item {
+  position: relative;
+}
+

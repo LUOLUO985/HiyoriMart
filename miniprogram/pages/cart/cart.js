@@ -1,27 +1,33 @@
 // pages/cart/cart.js —— 购物车
-const { SHOP } = require("../../utils/config");
 const cart = require("../../utils/cart");
-const cloudMedia = require("../../utils/cloudMedia");
+const orders = require("../../utils/orders");
+const i18n = require("../../utils/i18n");
+const product = require("../../utils/product");
 
 Page({
   data: {
-    shop: SHOP,
+    L: {},
+    lang: "zh",
+    shop: {},
     items: [],
     sum: { count: 0, checkedCount: 0, amount: 0, amountText: "0.00", allChecked: false },
+    countText: "",
+    checkoutText: "",
+    hasPromo: false,       // 清单里有「2件3€」这类到店才算的优惠
 
-    // ---------- 小猫加载 ----------
     catShow: false,
-    catText: "小猫正在清点购物车…",
-    catSub: "看看都买齐了没",
   },
 
   onShow() {
+    wx.showShareMenu({ menus: ["shareAppMessage"] });
+    // 文案先到位，再按当前语言把商品摆出来（每次进来都重摆，语言换没换都对）
+    i18n.apply(this, "cart");
     this.refresh();
     this.loadCart();
   },
 
   /**
-   * 第一次进购物车时让小猫清点一下（本地数据是同步的，
+   * 第一次进购物车时让小猫清点一下（购物车数据是同步的，
    * 以后换成云端购物车，把这里替换成请求即可）。
    */
   loadCart() {
@@ -31,15 +37,20 @@ Page({
     setTimeout(() => this.setData({ catShow: false }), 520);
   },
 
-  /** 用最新数据刷新页面 + 角标（图片链接换好再渲染） */
-  async apply(items) {
-    const list = items || cart.list();
-    cart.refreshBadge(list);
-    // 购物车里的 image 存的是 cloud:// 文件 ID，渲染前统一换成 https 链接
-    const decorated = await cloudMedia.decorateAsync(list);
+  /** 用最新数据刷新页面 + 角标 */
+  apply(list) {
+    const raw = list || cart.list();
+    cart.refreshBadge(raw);
+    const sum = cart.summary(raw);
+    const items = raw.map((it) =>
+      Object.assign(product.view(it), { count: it.count, checked: it.checked })
+    );
     this.setData({
-      items: decorated,
-      sum: cart.summary(list),
+      items,
+      sum,
+      countText: i18n.t("cart.count", { n: sum.count }),
+      checkoutText: i18n.t("cart.checkout", { n: sum.checkedCount }),
+      hasPromo: items.some((it) => it.promoText && !it.onSale),
     });
   },
 
@@ -55,12 +66,16 @@ Page({
     this.apply(cart.toggleAll(!this.data.sum.allChecked));
   },
 
+  find(id) {
+    return this.data.items.filter((it) => it.id === id)[0];
+  },
+
   onMinus(e) {
     const id = e.currentTarget.dataset.id;
-    const item = this.data.items.filter((it) => it.id === id)[0];
+    const item = this.find(id);
     if (!item) return;
     if (item.count <= 1) {
-      this.confirmRemove(id, item.name);
+      this.confirmRemove(id, item.title);
       return;
     }
     this.apply(cart.setCount(id, item.count - 1));
@@ -68,21 +83,24 @@ Page({
 
   onPlus(e) {
     const id = e.currentTarget.dataset.id;
-    const item = this.data.items.filter((it) => it.id === id)[0];
+    const item = this.find(id);
     if (!item) return;
     this.apply(cart.setCount(id, item.count + 1));
   },
 
   onRemove(e) {
     const id = e.currentTarget.dataset.id;
-    const item = this.data.items.filter((it) => it.id === id)[0];
-    this.confirmRemove(id, item ? item.name : "");
+    const item = this.find(id);
+    this.confirmRemove(id, item ? item.title : "");
   },
 
   confirmRemove(id, name) {
+    const L = this.data.L;
     wx.showModal({
-      title: "移出购物车",
-      content: name ? `不再购买「${name}」了吗？` : "确定要移出这件商品吗？",
+      title: L.removeTitle,
+      content: i18n.t("cart.removeContent", { name }),
+      confirmText: L.confirm,
+      cancelText: L.cancel,
       confirmColor: "#c25a2e",
       success: (res) => {
         if (res.confirm) this.apply(cart.remove(id));
@@ -91,9 +109,12 @@ Page({
   },
 
   onClear() {
+    const L = this.data.L;
     wx.showModal({
-      title: "清空购物车",
-      content: "确定要清空购物车里的全部商品吗？",
+      title: L.clearTitle,
+      content: L.clearContent,
+      confirmText: L.confirm,
+      cancelText: L.cancel,
       confirmColor: "#c25a2e",
       success: (res) => {
         if (res.confirm) this.apply(cart.clear());
@@ -101,20 +122,64 @@ Page({
     });
   },
 
+  /** 待自提：把勾选的商品存成一张自提清单，转到「我的 › 待自提」 */
   onCheckout() {
-    if (!this.data.sum.checkedCount) {
-      wx.showToast({ title: "请先选择商品", icon: "none" });
+    const L = this.data.L;
+    const sum = this.data.sum;
+    if (!sum.checkedCount) {
+      wx.showToast({ title: L.pickFirst, icon: "none" });
       return;
     }
     wx.showModal({
-      title: "下单功能开发中",
-      content: `已选 ${this.data.sum.checkedCount} 件，合计 ${SHOP.currency}${this.data.sum.amountText}。线上支付尚未开通，敬请期待。`,
-      showCancel: false,
+      title: L.checkoutTitle,
+      content: i18n.t("cart.checkoutContent", {
+        n: sum.checkedCount,
+        amount: this.data.shop.currency + sum.amountText,
+      }),
+      confirmText: L.checkoutConfirm,
+      cancelText: L.cancel,
       confirmColor: "#c25a2e",
+      success: (res) => {
+        if (!res.confirm) return;
+        const picked = cart.checkedItems();
+        if (!picked.length) return;
+        orders.create(picked);
+        this.apply(cart.removeChecked());
+        this.askContinue();
+      },
     });
   },
 
+  /** 清单生成后问一句：继续选购 → 分类页；不选购了 → 首页 */
+  askContinue() {
+    const L = this.data.L;
+    wx.showModal({
+      title: L.checkoutOk,
+      content: L.continueContent,
+      confirmText: L.continueYes,
+      cancelText: L.continueNo,
+      confirmColor: "#c25a2e",
+      success: (res) => {
+        wx.switchTab({ url: res.confirm ? "/pages/category/category" : "/pages/home/home" });
+      },
+    });
+  },
+
+  onGoods(e) {
+    wx.navigateTo({ url: "/pages/goods/goods?id=" + e.currentTarget.dataset.id });
+  },
+
+  /** 空方法：点加减号那一块时，不要顺带跳进详情页 */
+  noop() {},
+
   onGoHome() {
     wx.switchTab({ url: "/pages/home/home" });
+  },
+
+  onShareAppMessage() {
+    return {
+      title: this.data.shop.name + " · " + this.data.shop.slogan,
+      path: "/pages/home/home",
+    };
   },
 });

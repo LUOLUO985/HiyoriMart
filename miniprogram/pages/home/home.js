@@ -1,110 +1,130 @@
 // pages/home/home.js —— 主页
-const { SHOP } = require("../../utils/config");
-const mock = require("../../utils/mock");
+const api = require("../../utils/api");
 const cart = require("../../utils/cart");
-const cloudMedia = require("../../utils/cloudMedia");
-
-/**
- * 现在数据是本地假数据（同步返回），这里假装网络要走一会儿，
- * 好让「小猫加载」露个脸。以后接真实接口时，把 setTimeout 换成请求即可，
- * 开 / 关加载的写法完全不用改。
- */
-const FAKE_NETWORK_MS = 700;
+const i18n = require("../../utils/i18n");
+const product = require("../../utils/product");
+const productImage = require("../../utils/productImage");
+const { API } = require("../../utils/config");
 
 /** 下拉多少（px）算「拉够了」，要和 home.wxml 里的 refresher-threshold 保持一致 */
 const REFRESH_THRESHOLD = 80;
 
-/**
- * 商品区块：想加新区块，在这里复制一段（id 对应 utils/mock.js 里的分类 id）
- * 每个 list 都要用 cloudMedia.decorateAsync 过一遍，图片链接换好了再渲染。
- */
-async function buildSections() {
-  return [
-    {
-      id: "hotpot",
-      title: "火锅专区",
-      sub: "底料、蘸料、配菜，一锅齐活",
-      // 有实拍照片的商品：名字 / 规格 / 价格都在 utils/goods.js 里改
-      list: await cloudMedia.decorateAsync(mock.photoProducts),
-    },
-    {
-      id: "sauce",
-      title: "家乡的味道",
-      sub: "酱香一开，就是回家的味道",
-      list: await cloudMedia.decorateAsync(mock.byIds(["p01", "p02", "p03", "p04"])),
-    },
-    {
-      id: "frozen",
-      title: "速冻 · 面点",
-      sub: "冰箱里囤着的，是团圆饭的味道",
-      list: await cloudMedia.decorateAsync(mock.byIds(["p11", "p12", "p13", "p14"])),
-    },
-    {
-      id: "instant",
-      title: "五分钟开饭",
-      sub: "加个蛋，就是一顿热乎饭",
-      list: await cloudMedia.decorateAsync(mock.byIds(["p15", "p16", "p17", "p18"])),
-    },
-  ];
-}
+/** 轮播图没有配图片时用的几套暖色底，按顺序轮着用 */
+const BANNER_TONES = ["warm", "red", "gold"];
 
 Page({
   data: {
-    shop: SHOP,
-    banners: [],              // 轮播图（image 留空 = 占位框）
+    L: {},
+    lang: "zh",
+    shop: {},
+    banners: [],              // 轮播图
     navs: [],                 // 分类金刚区
     sections: [],             // 商品区块
 
     // ---------- 小猫加载 ----------
-    catShow: false,                     // 整屏小猫加载
-    catText: "小猫正在把货摆上架…",
-    catSub: "第一次打开会慢一点点",
-    refreshing: false,                  // 下拉刷新中
-    refreshText: "下拉，让小猫去进货",
+    catShow: false,           // 整屏小猫加载
+    loadError: false,         // 后端连不上：显示整页提示 + 重试
+    errorDetail: "",          // 连不上的具体原因（小字显示，方便排查：域名没配 / 证书 / 超时）
+    refreshing: false,        // 下拉刷新中
+    refreshText: "",
   },
 
   onLoad() {
+    i18n.apply(this, "home");
+    this.setData({ refreshText: this.data.L.pullToRefresh });
     this.loadHome(true);
   },
 
   onShow() {
+    wx.showShareMenu({ menus: ["shareAppMessage", "shareTimeline"] });
     cart.refreshBadge();
+    // 在别的页面换过语言：文案已由 apply 刷新，这里把商品、分类也换成新语言
+    if (i18n.apply(this, "home")) this.render();
+  },
+
+  /** 把后端原始数据按当前语言整理后放到页面上 */
+  render() {
+    const home = this._home;
+    if (!home) return;
+    this.setData({
+      refreshText: this.data.L.pullToRefresh,
+      banners: (home.banners || []).map((b, index) => ({
+        id: b.id,
+        link: b.link || "",
+        image: productImage.resolveUrl(b.image),
+        title: i18n.pick(b, "title"),
+        sub: i18n.pick(b, "sub"),
+        tone: BANNER_TONES[index % BANNER_TONES.length],
+      })),
+      navs: (home.categories || []).map((c) => ({
+        id: c.id,
+        emoji: c.emoji,
+        image: productImage.resolveUrl(c.image),
+        name: i18n.pick(c, "name"),
+      })),
+      sections: (home.sections || []).map((s) => ({
+        id: s.id,
+        link: s.link || s.id,
+        title: i18n.pick(s, "title"),
+        sub: i18n.pick(s, "sub"),
+        list: product.viewList(s.list),
+      })),
+    });
   },
 
   /** 拉首页数据（catShow 关掉时，就是「货已到」） */
-  loadHome(withCat) {
+  async loadHome(withCat) {
     if (withCat) this.setData({ catShow: true });
-    setTimeout(async () => {
-      this.setData({
-        banners: await cloudMedia.decorateAsync(mock.banners, ["image"]),
-        navs: await cloudMedia.decorateAsync(mock.categories, ["image"]),
-        sections: await buildSections(),
-        catShow: false,
-      });
-    }, FAKE_NETWORK_MS);
+    try {
+      this._home = await api.getHome();
+      this.setData({ loadError: false });
+      this.render();
+    } catch (err) {
+      if (!this._home) {
+        this.setData({
+          loadError: true,
+          errorDetail: API.baseUrl + "\n" + ((err && (err.message || err.errMsg)) || ""),
+        });
+      }
+      wx.showToast({ title: this.data.L.backendError, icon: "none" });
+      console.error("[home] 首页加载失败：", err);
+    } finally {
+      this.setData({ catShow: false });
+    }
+  },
+
+  onRetry() {
+    this.loadHome(true);
+  },
+
+  /** 右上角的 中 / EN 开关 */
+  onToggleLang() {
+    i18n.toggle();
+    i18n.apply(this, "home");
+    this.render();
   },
 
   /** 下拉：手指还没松 */
   onRefresherPulling(e) {
     if (this.data.refreshing) return;
     const dy = (e.detail && e.detail.dy) || 0;
-    const text = dy >= REFRESH_THRESHOLD ? "松手，小猫立刻出发" : "下拉，让小猫去进货";
+    const text = dy >= REFRESH_THRESHOLD ? this.data.L.releaseToRefresh : this.data.L.pullToRefresh;
     if (text !== this.data.refreshText) this.setData({ refreshText: text });
   },
 
   /** 松手后的下拉刷新：小猫去进货 */
-  onRefresh() {
-    this.setData({ refreshing: true, refreshText: "小猫正在进货…" });
-    setTimeout(async () => {
-      this.setData({
-        banners: await cloudMedia.decorateAsync(mock.banners, ["image"]),
-        navs: await cloudMedia.decorateAsync(mock.categories, ["image"]),
-        sections: await buildSections(),
-        refreshing: false,
-        refreshText: "下拉，让小猫去进货",
-      });
-      wx.showToast({ title: "货架已经整理好", icon: "none" });
-    }, FAKE_NETWORK_MS + 200);
+  async onRefresh() {
+    this.setData({ refreshing: true, refreshText: this.data.L.refreshing });
+    try {
+      this._home = await api.getHome();
+      this.render();
+      wx.showToast({ title: this.data.L.refreshed, icon: "none" });
+    } catch (err) {
+      wx.showToast({ title: this.data.L.refreshFailed, icon: "none" });
+      console.error("[home] 刷新失败：", err);
+    } finally {
+      this.setData({ refreshing: false, refreshText: this.data.L.pullToRefresh });
+    }
   },
 
   /** 下拉区域回弹没走完时的兜底 */
@@ -117,11 +137,9 @@ Page({
     wx.switchTab({ url: "/pages/search/search" });
   },
 
-  /** 点分类 / 点「全部」→ 跳到分类页并定位 */
-  onCategoryTap(e) {
-    let id = e.currentTarget.dataset.id;
-    // 「火锅专区」不是一个真实分类，点「全部」就跳到酱料调味
-    if (id === "hotpot") id = "sauce";
+  /** 跳到分类页并定位到某个分类（tabBar 页面不能带参数，用缓存传） */
+  goCategory(id) {
+    if (!id) return;
     try {
       wx.setStorageSync("xiangwei_active_cat", id);
     } catch (err) {
@@ -130,20 +148,31 @@ Page({
     wx.switchTab({ url: "/pages/category/category" });
   },
 
+  /** 点分类图标 / 点区块的「全部」 */
+  onCategoryTap(e) {
+    this.goCategory(e.currentTarget.dataset.id);
+  },
+
+  /** 点轮播图：配了跳转分类就过去 */
+  onBannerTap(e) {
+    this.goCategory(e.currentTarget.dataset.link);
+  },
+
   /** 加入购物车 */
   onAdd(e) {
     cart.addAndToast(e.detail.item);
   },
 
-  /** 商品详情：后续接入详情页 */
+  /** 商品详情 */
   onGoods(e) {
-    const id = e.currentTarget.dataset.id;
-    wx.showToast({ title: "商品详情页开发中", icon: "none" });
-    console.log("商品 id:", id);
+    wx.navigateTo({ url: "/pages/goods/goods?id=" + e.currentTarget.dataset.id });
   },
 
-  onBannerTap(e) {
-    console.log("轮播图:", e.currentTarget.dataset.title);
-    wx.showToast({ title: "活动详情开发中", icon: "none" });
+  onShareAppMessage() {
+    return { title: this.data.shop.name + " · " + this.data.shop.slogan, path: "/pages/home/home" };
+  },
+
+  onShareTimeline() {
+    return { title: this.data.shop.name + " · " + this.data.shop.slogan };
   },
 });

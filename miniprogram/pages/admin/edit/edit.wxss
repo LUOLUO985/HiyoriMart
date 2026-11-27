@@ -1,0 +1,227 @@
+/* pages/admin/edit 店主：新增 / 编辑商品 */
+.ed {
+  min-height: 100vh;
+  padding: 20rpx 24rpx 200rpx;
+}
+
+.ed-card {
+  background: #fff;
+  border-radius: var(--r);
+  box-shadow: var(--shadow);
+  padding: 8rpx 28rpx 12rpx;
+  margin-bottom: 20rpx;
+}
+
+.ed-sec {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--ink-2);
+  padding: 20rpx 0 8rpx;
+}
+
+/* ---------- 照片 ---------- */
+.ed-photo-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8rpx 0 20rpx;
+}
+
+.ed-photo {
+  position: relative;
+  width: 100%;
+  height: 480rpx;
+  border-radius: var(--r-sm);
+  background: #f6eee4;
+  overflow: hidden;
+}
+
+.ed-photo-img {
+  width: 100%;
+  height: 100%;
+}
+
+.ed-photo-ph {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 2rpx dashed rgba(194, 90, 46, 0.35);
+  border-radius: var(--r-sm);
+}
+
+.ed-photo-ico {
+  font-size: 72rpx;
+}
+
+.ed-photo-tip {
+  font-size: 26rpx;
+  color: var(--ink-2);
+  margin-top: 12rpx;
+}
+
+.ed-photo-mask {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(58, 42, 32, 0.45);
+  color: #fff;
+  font-size: 28rpx;
+}
+
+.ed-photo-change {
+  margin-top: 20rpx;
+  height: 64rpx;
+  line-height: 64rpx;
+  padding: 0 40rpx;
+  border-radius: 32rpx;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: 26rpx;
+}
+
+/* ---------- 表单行 ---------- */
+.ed-row {
+  display: flex;
+  align-items: center;
+  min-height: 96rpx;
+  border-bottom: 1rpx solid var(--line);
+}
+
+.ed-card .ed-row:last-child {
+  border-bottom: none;
+}
+
+.ed-label {
+  flex: none;
+  width: 190rpx;
+  font-size: 28rpx;
+  color: var(--ink);
+}
+
+.ed-label.req::before {
+  content: "*";
+  color: var(--brand);
+  margin-right: 4rpx;
+}
+
+.ed-input,
+.ed-value {
+  flex: 1;
+  min-width: 0;
+  font-size: 28rpx;
+  text-align: right;
+}
+
+.ed-value.ph,
+.ed-ph {
+  color: var(--ink-3);
+}
+
+.ed-arrow {
+  margin-left: 12rpx;
+  color: var(--ink-3);
+  font-size: 32rpx;
+}
+
+.ed-money {
+  font-weight: 600;
+}
+
+.ed-money.sale {
+  color: var(--brand);
+}
+
+.ed-mini-btn {
+  flex: none;
+  margin-left: 16rpx;
+  height: 52rpx;
+  line-height: 52rpx;
+  padding: 0 20rpx;
+  border-radius: 26rpx;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: 24rpx;
+}
+
+/* 快速打折 */
+.ed-quick {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid var(--line);
+}
+
+.ed-quick-label {
+  font-size: 24rpx;
+  color: var(--ink-3);
+  margin-right: 12rpx;
+}
+
+.ed-quick-btn {
+  height: 52rpx;
+  line-height: 52rpx;
+  padding: 0 20rpx;
+  margin: 6rpx 10rpx 6rpx 0;
+  border-radius: 26rpx;
+  border: 2rpx solid var(--brand);
+  color: var(--brand);
+  font-size: 24rpx;
+}
+
+.ed-quick-btn.clear {
+  border-color: var(--ink-3);
+  color: var(--ink-2);
+}
+
+.ed-shelf {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 16rpx 0;
+}
+
+.ed-hint {
+  font-size: 22rpx;
+  color: var(--ink-3);
+  margin-top: 4rpx;
+}
+
+.ed-del {
+  text-align: center;
+  font-size: 28rpx;
+  color: #b23a2a;
+  padding: 28rpx 0;
+}
+
+.ed-empty-btn {
+  margin-top: 40rpx;
+  width: 320rpx;
+}
+
+/* ---------- 底部保存 ---------- */
+.ed-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  padding: 20rpx 32rpx;
+  background: rgba(251, 243, 232, 0.96);
+  box-shadow: 0 -6rpx 20rpx rgba(150, 100, 60, 0.08);
+}
+
+.ed-save {
+  width: 100%;
+}
+
+.ed-save.disabled {
+  opacity: 0.6;
+}

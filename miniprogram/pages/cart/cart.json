@@ -1,5 +1,5 @@
 {
-  "navigationBarTitleText": "购物车",
+  "navigationBarTitleText": "清单",
   "usingComponents": {
     "cat-loading": "/components/cat-loading/index"
   }

@@ -1,0 +1,97 @@
+<!--pages/admin/banner-edit/banner-edit.wxml 店主：编辑一张首页轮播图-->
+<view class="be">
+  <view wx:if="{{denied}}" class="empty">
+    <view class="empty-ico">🔒</view>
+    <view class="empty-title">{{L.notAdminTitle}}</view>
+    <view class="empty-desc">{{L.notAdminDesc}}</view>
+    <view class="btn-brand be-empty-btn" bindtap="onGoLogin">{{L.pinGo}}</view>
+  </view>
+
+  <view wx:elif="{{loadError}}" class="empty">
+    <view class="empty-ico">📡</view>
+    <view class="empty-title">{{L.offlineTitle}}</view>
+    <view class="empty-desc">{{loadError}}</view>
+    <view class="btn-ghost be-empty-btn" bindtap="onRetry">{{L.retry}}</view>
+  </view>
+
+  <block wx:elif="{{ready}}">
+    <!-- ===== 首页效果（实时预览） ===== -->
+    <view class="be-sec">{{L.bnPreview}}</view>
+    <view class="be-slide banner-item" bindtap="onPhoto">
+      <block wx:if="{{photo}}">
+        <image class="banner-img" src="{{photo}}" mode="aspectFill" />
+        <view wx:if="{{preview.title}}" class="banner-cap">
+          <view class="banner-title">{{preview.title}}</view>
+          <view wx:if="{{preview.sub}}" class="banner-sub">{{preview.sub}}</view>
+        </view>
+      </block>
+      <view wx:else class="banner-txt banner-txt--warm">
+        <view class="banner-title">{{preview.title || L.bnTitlePh}}</view>
+        <view class="banner-sub">{{preview.sub || L.bnSubPh}}</view>
+        <view wx:if="{{form.link}}" class="banner-go">{{L.bnMore}}</view>
+      </view>
+      <view wx:if="{{uploading}}" class="be-mask">{{L.uploading}}</view>
+    </view>
+
+    <!-- ===== 图片 ===== -->
+    <view class="be-card">
+      <view class="be-row">
+        <text class="be-label">{{L.bnImage}}</text>
+        <view class="be-actions">
+          <text class="be-mini" bindtap="onPhoto">{{photo ? L.photoChange : L.photoTap}}</text>
+          <text wx:if="{{photo}}" class="be-mini ghost" bindtap="onRemovePhoto">{{L.bnImageDel}}</text>
+        </view>
+      </view>
+      <view class="be-hint">{{L.bnImageTip}}</view>
+    </view>
+
+    <!-- ===== 文字 ===== -->
+    <view class="be-card">
+      <view class="be-row">
+        <text class="be-label">{{L.bnTitle}}</text>
+        <input class="be-input" value="{{form.title}}" data-field="title" bindinput="onInput"
+          placeholder="{{L.bnTitlePh}}" placeholder-class="be-ph" maxlength="64" />
+      </view>
+      <view class="be-row">
+        <text class="be-label">{{L.bnTitleEn}}</text>
+        <input class="be-input" value="{{form.titleEn}}" data-field="titleEn" bindinput="onInput"
+          placeholder="{{L.bnTitleEnPh}}" placeholder-class="be-ph" maxlength="96" />
+      </view>
+      <view class="be-row">
+        <text class="be-label">{{L.bnSub}}</text>
+        <input class="be-input" value="{{form.sub}}" data-field="sub" bindinput="onInput"
+          placeholder="{{L.bnSubPh}}" placeholder-class="be-ph" maxlength="128" />
+      </view>
+      <view class="be-row">
+        <text class="be-label">{{L.bnSubEn}}</text>
+        <input class="be-input" value="{{form.subEn}}" data-field="subEn" bindinput="onInput"
+          placeholder="{{L.bnSubPh}}" placeholder-class="be-ph" maxlength="160" />
+      </view>
+      <view class="be-hint">{{L.bnTextHint}}</view>
+    </view>
+
+    <!-- ===== 跳转 / 显示 ===== -->
+    <view class="be-card">
+      <picker range="{{links}}" range-key="name" value="{{linkIndex}}" bindchange="onLink">
+        <view class="be-row">
+          <text class="be-label">{{L.bnLink}}</text>
+          <text class="be-value">{{links[linkIndex].name}}</text>
+          <text class="be-arrow">›</text>
+        </view>
+      </picker>
+      <view class="be-row">
+        <text class="be-label">{{L.bnShow}}</text>
+        <view class="be-flex"></view>
+        <switch checked="{{form.on}}" color="#c25a2e" bindchange="onShelf" />
+      </view>
+    </view>
+
+    <view wx:if="{{id}}" class="be-del" bindtap="onDelete" hover-class="tap-dim">{{L.bnDel}}</view>
+
+    <view class="be-bar safe-bottom">
+      <view class="btn-brand {{saving || uploading ? 'be-dis' : ''}}" bindtap="onSave">{{L.save}}</view>
+    </view>
+  </block>
+</view>
+
+<cat-loading id="cat-loading" mode="page" show="{{catShow}}" text="{{L.loading}}" />

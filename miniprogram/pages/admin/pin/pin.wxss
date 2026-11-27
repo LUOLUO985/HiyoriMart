@@ -1,0 +1,85 @@
+/* pages/admin/pin 店主密码入口 */
+.pin {
+  min-height: 100vh;
+  padding: 80rpx 40rpx;
+}
+
+.pin-card {
+  background: #fff;
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow);
+  padding: 56rpx 40rpx 40rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.pin-ico {
+  width: 128rpx;
+  height: 128rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 56rpx;
+  background: linear-gradient(135deg, #fbeee1, #f2dcc4);
+}
+
+.pin-title {
+  font-size: 36rpx;
+  font-weight: 700;
+  margin-top: 28rpx;
+}
+
+.pin-desc {
+  font-size: 26rpx;
+  color: var(--ink-2);
+  margin-top: 12rpx;
+  text-align: center;
+}
+
+.pin-input {
+  width: 100%;
+  height: 100rpx;
+  margin-top: 48rpx;
+  border-radius: var(--r);
+  background: var(--paper);
+  border: 2rpx solid var(--line);
+  text-align: center;
+  font-size: 40rpx;
+  letter-spacing: 16rpx;
+}
+
+.pin-input.err {
+  border-color: #d9826a;
+}
+
+.pin-ph {
+  font-size: 28rpx;
+  letter-spacing: 2rpx;
+  color: var(--ink-3);
+}
+
+.pin-error {
+  min-height: 40rpx;
+  margin-top: 16rpx;
+  font-size: 24rpx;
+  color: #b23a2a;
+  text-align: center;
+}
+
+.pin-btn {
+  width: 100%;
+  margin-top: 24rpx;
+}
+
+.pin-btn.disabled {
+  opacity: 0.6;
+}
+
+.pin-note {
+  margin-top: 28rpx;
+  font-size: 22rpx;
+  color: var(--ink-3);
+  text-align: center;
+}

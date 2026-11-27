@@ -1,0 +1,166 @@
+<!--pages/goods/goods.wxml 商品详情-->
+
+<!-- ===== 商品不存在 / 加载失败 ===== -->
+<view wx:if="{{notFound && offline}}" class="empty">
+  <view class="empty-ico">📡</view>
+  <view class="empty-title">{{L.offlineTitle}}</view>
+  <view class="empty-desc">{{L.offlineDesc}}</view>
+  <view class="btn-brand gd-empty-btn" bindtap="onRetry">{{L.retry}}</view>
+</view>
+<view wx:elif="{{notFound}}" class="empty">
+  <view class="empty-ico">🧺</view>
+  <view class="empty-title">{{L.notFoundTitle}}</view>
+  <view class="empty-desc">{{L.notFoundDesc}}</view>
+  <view class="btn-brand gd-empty-btn" bindtap="onHome">{{L.backHome}}</view>
+</view>
+
+<view wx:elif="{{goods}}" class="gd">
+
+  <!-- ===== 大图：点开可以全屏放大 ===== -->
+  <view class="gd-media" bindtap="onPreview">
+    <image
+      wx:if="{{goods.image && !imgError}}"
+      class="gd-img"
+      src="{{goods.image}}"
+      mode="aspectFill"
+      bindload="onImgLoad"
+      binderror="onImgError"
+    />
+    <view wx:if="{{goods.image && !imgError && !imgLoaded}}" class="gd-ph">
+      <cat-loading mode="mini" dots="{{false}}" />
+      <view class="gd-ph-txt">{{L.loadingImage}}</view>
+    </view>
+    <view wx:if="{{!goods.image || imgError}}" class="gd-ph">
+      <view class="gd-ph-ico">🧺</view>
+      <view class="gd-ph-txt">{{L.photoComing}}</view>
+    </view>
+    <view wx:if="{{goods.onSale}}" class="gd-ribbon">{{L.sale}} {{goods.offText}}</view>
+  </view>
+
+  <!-- ===== 价格 + 名称 ===== -->
+  <view class="gd-card gd-main">
+    <view class="gd-price-row">
+      <view wx:if="{{goods.hasPrice}}" class="gd-price">
+        <text class="gd-ref">{{L.refPrice}}</text>
+        <text class="gd-cur">{{shop.currency}}</text>
+        <text class="gd-num">{{goods.priceText}}</text>
+        <text wx:if="{{goods.origText}}" class="gd-orig">{{shop.currency}}{{goods.origText}}</text>
+      </view>
+      <view wx:else class="gd-ask">{{L.askInStore}}</view>
+      <view wx:if="{{goods.offText}}" class="gd-off">{{goods.offText}}</view>
+      <view wx:if="{{isAdmin}}" class="gd-admin" bindtap="onAdminEdit" hover-class="tap-dim">✏️ {{L.adminEdit}}</view>
+    </view>
+
+    <view class="gd-title">{{goods.title}}</view>
+    <view wx:if="{{goods.altTitle}}" class="gd-alt">{{goods.altTitle}}</view>
+
+    <view class="gd-chips">
+      <text wx:if="{{goods.specText}}" class="gd-chip">{{goods.specText}}</text>
+      <text wx:if="{{goods.catText}}" class="gd-chip gd-chip--soft">{{goods.catText}}</text>
+    </view>
+
+    <!-- 多件优惠：像一张小券 -->
+    <view wx:if="{{goods.promoText && !goods.onSale}}" class="gd-promo">
+      <text class="gd-promo-tag">{{L.promoLabel}}</text>
+      <view class="gd-promo-body">
+        <view class="gd-promo-main">{{goods.promoText}}</view>
+        <view class="gd-promo-hint">{{L.promoHint}}</view>
+      </view>
+    </view>
+    <view wx:elif="{{goods.onSale}}" class="gd-promo gd-promo--sale">
+      <text class="gd-promo-tag">{{L.sale}}</text>
+      <view class="gd-promo-body">
+        <view class="gd-promo-main">{{shop.currency}}{{goods.origText}} → {{shop.currency}}{{goods.priceText}}</view>
+        <view class="gd-promo-hint">{{L.saleHint}}</view>
+      </view>
+    </view>
+
+    <view wx:if="{{goods.remarkText}}" class="gd-remark">{{goods.remarkText}}</view>
+  </view>
+
+  <!-- ===== 小提示（实拍图 / 仅供参考 / 可记清单） ===== -->
+  <view class="gd-card gd-svc">
+    <view class="gd-svc-item"><text class="gd-svc-dot">✓</text>{{L.svc1}}</view>
+    <view class="gd-svc-item"><text class="gd-svc-dot">✓</text>{{L.svc2}}</view>
+    <view class="gd-svc-item"><text class="gd-svc-dot">✓</text>{{L.svc3}}</view>
+  </view>
+
+  <!-- ===== 商品信息 ===== -->
+  <view class="gd-card">
+    <view class="gd-sec-title">{{L.infoTitle}}</view>
+    <view
+      class="gd-row {{item.sub ? 'gd-row--sub' : ''}}"
+      wx:for="{{rows}}"
+      wx:key="index"
+      data-index="{{index}}"
+      bindtap="onRowTap"
+    >
+      <text class="gd-row-label">{{item.label}}</text>
+      <text class="gd-row-value {{item.link ? 'gd-row-value--link' : ''}}" user-select>{{item.value}}</text>
+      <text wx:if="{{item.link}}" class="gd-row-arrow">›</text>
+    </view>
+    <view class="gd-note">{{L.priceNote}}</view>
+  </view>
+
+  <!-- ===== 门店信息（FEATURES.storeInfo 关掉时 shop.wechat 为空，整块不显示） ===== -->
+  <view wx:if="{{shop.wechat}}" class="gd-card gd-store" bindtap="onWechat" hover-class="tap-dim">
+    <view class="gd-store-logo">{{shop.shortName}}</view>
+    <view class="gd-store-txt">
+      <view class="gd-store-name">{{shop.name}}</view>
+      <view class="gd-store-line">{{shop.address}}</view>
+      <view class="gd-store-line">{{shop.hours}}</view>
+      <view class="gd-store-line">{{L.wechatLabel}}{{shop.wechat}}</view>
+    </view>
+    <view class="gd-store-call">{{L.wechatStore}}</view>
+  </view>
+
+  <!-- ===== 同类推荐 ===== -->
+  <view wx:if="{{related.length}}" class="gd-related">
+    <view class="sec-head">
+      <view class="sec-title-wrap">
+        <view class="sec-bar"></view>
+        <text class="sec-title">{{L.relatedTitle}}</text>
+      </view>
+    </view>
+    <view class="goods-grid">
+      <view class="goods-cell" wx:for="{{related}}" wx:key="id">
+        <goods-card
+          item="{{item}}"
+          currency="{{shop.currency}}"
+          bind:add="onAddRelated"
+          bindtap="onRelated"
+          data-id="{{item.id}}"
+        />
+      </view>
+    </view>
+  </view>
+
+  <view class="gd-safe"></view>
+
+  <!-- ===== 底部操作栏 ===== -->
+  <view class="gd-bar">
+    <view class="gd-bar-ico" bindtap="onHome" hover-class="tap-dim">
+      <image class="gd-bar-img" src="/images/tabbar/home.png" mode="aspectFit" />
+      <text class="gd-bar-txt">{{L.home}}</text>
+    </view>
+    <view class="gd-bar-ico" bindtap="onCart" hover-class="tap-dim">
+      <image class="gd-bar-img" src="/images/tabbar/cart.png" mode="aspectFit" />
+      <text class="gd-bar-txt">{{L.cart}}</text>
+      <view wx:if="{{cartCount}}" class="gd-bar-badge">{{cartCount > 99 ? '99+' : cartCount}}</view>
+    </view>
+    <view class="stepper gd-stepper">
+      <view class="step-btn" bindtap="onMinus">−</view>
+      <text class="step-num">{{qty}}</text>
+      <view class="step-btn step-btn--on" bindtap="onPlus">＋</view>
+    </view>
+    <view class="gd-bar-btn" bindtap="onAddToCart" hover-class="tap-dim">{{L.addToCart}}</view>
+  </view>
+</view>
+
+<!-- 整屏小猫加载 -->
+<cat-loading
+  id="cat-loading"
+  mode="page"
+  show="{{catShow}}"
+  text="{{L.catText}}"
+/>

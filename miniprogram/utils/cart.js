@@ -1,10 +1,19 @@
 /**
  * 购物车数据层（本地缓存版）
- * 后续接入云开发时，只需把 read / write 换成数据库读写即可，
- * 页面调用的 list / add / setCount / summary 等接口保持不变。
+ * 存的是商品的「原始数据」（中英文名、原价、特价、图片相对路径），
+ * 显示时再用 utils/product.js 的 view() 按当前语言整理，所以切换语言后购物车也会跟着变。
  */
-const KEY = "xiangwei_cart_v1";
-const CART_TAB_INDEX = 3; // tabBar 中「购物车」的位置
+const i18n = require("./i18n");
+const product = require("./product");
+
+const KEY = "hiyori_cart_v2"; // v1 存的是旧识别结果（名字 / 价格有错），换 key 作废
+const CART_TAB_INDEX = 3; // tabBar 中「清单」的位置
+
+/** 购物车里每件商品保留的字段 */
+const FIELDS = [
+  "id", "cat", "name", "nameEn", "spec", "specEn",
+  "price", "salePrice", "promo", "promoEn", "image", "thumb",
+];
 
 function read() {
   try {
@@ -23,21 +32,25 @@ function write(list) {
   refreshBadge(list);
 }
 
+function totalCount(list) {
+  return (list || read()).reduce((n, it) => n + it.count, 0);
+}
+
 /** 同步 tabBar 购物车角标 */
 function refreshBadge(list) {
-  const items = list || read();
-  const count = items.reduce((n, it) => n + it.count, 0);
+  const count = totalCount(list);
   try {
     if (count > 0) {
       wx.setTabBarBadge({
         index: CART_TAB_INDEX,
         text: count > 99 ? "99+" : String(count),
+        fail() {},
       });
     } else {
-      wx.removeTabBarBadge({ index: CART_TAB_INDEX });
+      wx.removeTabBarBadge({ index: CART_TAB_INDEX, fail() {} });
     }
   } catch (e) {
-    // tabBar 尚未就绪时忽略
+    // tabBar 尚未就绪、或当前不在 tabBar 页面时忽略
   }
 }
 
@@ -52,7 +65,18 @@ function findIndex(items, id) {
   return -1;
 }
 
-/** 加入购物车；item 为商品对象（含 id/name/spec/price/image） */
+/**
+ * 页面上的商品是 view() 整理过的（图片已补成完整地址），存之前还原成相对路径，
+ * 这样以后换了服务器域名，购物车里的图也不会失效。
+ */
+function rawPath(url) {
+  if (typeof url !== "string") return "";
+  const at = url.indexOf("/files/");
+  if (at < 0) return url;
+  return url.slice(at).split("?")[0];
+}
+
+/** 加入购物车；item 为商品对象（后端原始数据或 view() 之后的都可以） */
 function add(item, count) {
   const num = count || 1;
   const items = read();
@@ -60,25 +84,22 @@ function add(item, count) {
   if (idx > -1) {
     items[idx].count += num;
   } else {
-    items.push({
-      id: item.id,
-      name: item.name,
-      spec: item.spec || "",
-      unit: item.unit || "",
-      price: item.price,
-      image: item.image || "",
-      count: num,
-      checked: true,
+    const entry = { count: num, checked: true };
+    FIELDS.forEach((key) => {
+      entry[key] = item[key] === undefined || item[key] === null ? "" : item[key];
     });
+    entry.image = rawPath(entry.image);
+    entry.thumb = rawPath(entry.thumb);
+    items.push(entry);
   }
   write(items);
   return items;
 }
 
 /** 加入并提示（页面里一行搞定） */
-function addAndToast(item) {
-  add(item, 1);
-  wx.showToast({ title: "已加入购物车", icon: "success", duration: 1200 });
+function addAndToast(item, count) {
+  add(item, count || 1);
+  wx.showToast({ title: i18n.t("cart.added"), icon: "success", duration: 1200 });
 }
 
 /** 修改数量，最少 1 件 */
@@ -119,24 +140,36 @@ function clear() {
   return [];
 }
 
-/** 汇总：总件数 / 已选件数 / 已选金额 */
+/** 勾选的商品（生成自提清单用） */
+function checkedItems() {
+  return read().filter((it) => it.checked);
+}
+
+/** 移走勾选的商品（已经转成自提清单），没勾的留在购物车 */
+function removeChecked() {
+  const items = read().filter((it) => !it.checked);
+  write(items);
+  return items;
+}
+
+/** 汇总：总件数 / 已选件数 / 已选金额（有特价按特价算；多件优惠到店结算） */
 function summary(listData) {
   const items = listData || read();
   let count = 0;
   let checkedCount = 0;
-  let amount = 0;
+  let cents = 0;
   items.forEach((it) => {
     count += it.count;
     if (it.checked) {
       checkedCount += it.count;
-      amount += it.count * it.price;
+      cents += it.count * Math.round(product.payPrice(it) * 100);
     }
   });
   return {
     count,
     checkedCount,
-    amount: Math.round(amount * 100) / 100,
-    amountText: (Math.round(amount * 100) / 100).toFixed(2),
+    amount: cents / 100,
+    amountText: (cents / 100).toFixed(2),
     allChecked: items.length > 0 && items.every((it) => it.checked),
   };
 }
@@ -150,6 +183,9 @@ module.exports = {
   toggleAll,
   remove,
   clear,
+  checkedItems,
+  removeChecked,
   summary,
+  totalCount,
   refreshBadge,
 };

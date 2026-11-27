@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "编辑商品",
+  "backgroundColor": "#FBF3E8",
+  "usingComponents": {
+    "cat-loading": "/components/cat-loading/index"
+  }
+}

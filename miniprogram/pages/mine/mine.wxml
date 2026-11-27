@@ -4,10 +4,9 @@
   <!-- ===== 用户卡 ===== -->
   <view class="mine-head">
     <view class="mine-user" bindtap="onLogin" hover-class="tap-dim">
-      <!-- 头像图片位 -->
       <view class="mine-avatar">
         <image wx:if="{{user.avatar}}" class="mine-avatar-img" src="{{user.avatar}}" mode="aspectFill" />
-        <text wx:else class="mine-avatar-txt">头像</text>
+        <text wx:else class="mine-avatar-txt">{{L.avatar}}</text>
       </view>
       <view class="mine-user-txt">
         <view class="mine-name">{{user.nickname}}</view>
@@ -16,9 +15,21 @@
     </view>
 
     <view class="mine-badges">
-      <view class="mine-badge">
-        <text class="mine-badge-num">0</text>
-        <text class="mine-badge-txt">收藏</text>
+      <view class="mine-badge" bindtap="onCart" hover-class="tap-dim">
+        <text class="mine-badge-num">{{cartCount}}</text>
+        <text class="mine-badge-txt">{{L.favorites}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- ===== 语言 / Language ===== -->
+  <view class="mine-card">
+    <view class="mine-lang">
+      <text class="mine-row-emoji">🌐</text>
+      <text class="mine-row-name">{{L.language}}</text>
+      <view class="lang-seg">
+        <text class="lang-seg-opt {{lang === 'zh' ? 'on' : ''}}" data-lang="zh" bindtap="onLang">中文</text>
+        <text class="lang-seg-opt {{lang === 'en' ? 'on' : ''}}" data-lang="en" bindtap="onLang">English</text>
       </view>
     </view>
   </view>
@@ -26,8 +37,8 @@
   <!-- ===== 我的订单 ===== -->
   <view class="mine-card">
     <view class="mine-card-head">
-      <text class="mine-card-title">我的订单</text>
-      <text class="mine-card-more" data-id="all" bindtap="onOrder">全部 ›</text>
+      <text class="mine-card-title">{{L.orders}}</text>
+      <text class="mine-card-more" data-id="all" bindtap="onOrder">{{L.allOrders}}</text>
     </view>
     <view class="mine-orders">
       <view
@@ -38,7 +49,10 @@
         bindtap="onOrder"
         hover-class="tap-dim"
       >
-        <text class="mine-order-emoji">{{item.emoji}}</text>
+        <view class="mine-order-ico">
+          <text class="mine-order-emoji">{{item.emoji}}</text>
+          <text wx:if="{{item.n}}" class="mine-order-n">{{item.n > 99 ? '99+' : item.n}}</text>
+        </view>
         <text class="mine-order-name">{{item.name}}</text>
       </view>
     </view>
@@ -47,7 +61,7 @@
   <!-- ===== 常用服务 ===== -->
   <view class="mine-card">
     <view class="mine-card-head">
-      <text class="mine-card-title">常用服务</text>
+      <text class="mine-card-title">{{L.services}}</text>
     </view>
     <view
       class="mine-row"
@@ -63,15 +77,16 @@
     </view>
   </view>
 
-  <!-- ===== 门店信息 ===== -->
-  <view class="mine-store" bindtap="onNavStore" hover-class="tap-dim">
+  <!-- ===== 门店信息（FEATURES.storeInfo 关掉时不显示） ===== -->
+  <view wx:if="{{shop.wechat}}" class="mine-store" bindtap="onWechat" hover-class="tap-dim">
     <view class="mine-store-title">{{shop.name}}</view>
     <view class="mine-store-line">{{shop.address}}</view>
-    <view class="mine-store-line">营业时间：{{shop.hours}}</view>
-    <view class="mine-store-line">电话：{{shop.phone}}</view>
+    <view class="mine-store-line">{{L.hoursLabel}}{{shop.hours}}</view>
+    <view class="mine-store-line">{{L.wechatLabel}}{{shop.wechat}}</view>
   </view>
 
-  <view class="footer-note">{{shop.name}} · {{shop.city}}</view>
+  <view class="footer-note">{{shop.name}}<text wx:if="{{shop.city}}"> · {{shop.city}}</text></view>
+  <view wx:if="{{!isAdmin}}" class="mine-owner" bindtap="onOwnerPin" hover-class="tap-dim">{{L.ownerEntry}}</view>
 </view>
 
 <!-- 整屏小猫加载：第一次进「我的」时，小猫去后台拿资料 -->
@@ -79,6 +94,6 @@
   id="cat-loading"
   mode="page"
   show="{{catShow}}"
-  text="{{catText}}"
-  sub="{{catSub}}"
+  text="{{L.catText}}"
+  sub="{{L.catSub}}"
 />

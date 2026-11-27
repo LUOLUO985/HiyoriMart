@@ -101,9 +101,14 @@
 .s-result-head {
   display: flex;
   align-items: baseline;
+  flex-wrap: wrap;
   padding: 28rpx 24rpx 20rpx;
   font-size: 30rpx;
   font-weight: 600;
+}
+
+.s-result-kw {
+  max-width: 100%;
 }
 
 .s-result-count {

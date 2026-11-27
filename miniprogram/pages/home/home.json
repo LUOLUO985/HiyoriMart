@@ -1,5 +1,5 @@
 {
-  "navigationBarTitleText": "Hiyori亚超",
+  "navigationBarTitleText": "Hiyori 好物记",
   "backgroundTextStyle": "dark",
   "usingComponents": {
     "goods-card": "/components/goods-card/index",

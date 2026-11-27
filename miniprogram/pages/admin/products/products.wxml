@@ -1,0 +1,115 @@
+<!--pages/admin/products/products.wxml 店主：商品管理-->
+<view class="adm">
+
+  <!-- 没有店主权限 -->
+  <view wx:if="{{denied}}" class="empty">
+    <view class="empty-ico">🔒</view>
+    <view class="empty-title">{{L.notAdminTitle}}</view>
+    <view class="empty-desc">{{L.notAdminDesc}}</view>
+    <view class="btn-brand adm-empty-btn" bindtap="onGoLogin">{{L.pinGo}}</view>
+  </view>
+
+  <block wx:else>
+    <!-- 顶部：搜索 + 扫码 + 筛选，吸顶 -->
+    <view class="adm-shortcut" bindtap="onBanners" hover-class="tap-dim">
+      <text class="adm-shortcut-ico">🖼️</text>
+      <text class="adm-shortcut-name">{{L.bnEntry}}</text>
+      <text class="adm-shortcut-desc">{{L.bnEntryDesc}}</text>
+      <text class="adm-shortcut-arrow">›</text>
+    </view>
+    <view class="adm-top">
+      <view class="adm-search">
+        <view class="adm-search-box">
+          <text class="adm-search-ico">🔍</text>
+          <input
+            class="adm-search-input"
+            value="{{keyword}}"
+            placeholder="{{L.searchPh}}"
+            placeholder-class="adm-ph"
+            confirm-type="search"
+            bindinput="onKeywordInput"
+            bindconfirm="onSearch"
+          />
+        </view>
+        <view class="adm-scan" bindtap="onScan" hover-class="tap-dim">{{L.scan}}</view>
+      </view>
+
+      <scroll-view class="adm-cats" scroll-x enhanced show-scrollbar="{{false}}">
+        <view
+          wx:for="{{cats}}"
+          wx:key="id"
+          class="adm-chip {{cat === item.id ? 'on' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="onCat"
+        >{{item.name}}</view>
+      </scroll-view>
+
+      <view class="adm-status">
+        <view class="adm-seg">
+          <text
+            wx:for="{{statusTabs}}"
+            wx:key="id"
+            class="adm-seg-opt {{status === item.id ? 'on' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="onStatus"
+          >{{item.name}}</text>
+        </view>
+        <text class="adm-total">{{totalText}}</text>
+      </view>
+    </view>
+
+    <!-- 列表 -->
+    <view class="adm-list">
+      <view
+        wx:for="{{list}}"
+        wx:key="id"
+        class="adm-row {{item.on ? '' : 'off'}}"
+        data-id="{{item.id}}"
+        bindtap="onEdit"
+        hover-class="tap-dim"
+      >
+        <image wx:if="{{item.thumb}}" class="adm-thumb" src="{{item.thumb}}" mode="aspectFill" lazy-load />
+        <view wx:else class="adm-thumb adm-thumb-ph">📦</view>
+
+        <view class="adm-info">
+          <view class="adm-name">{{item.title}}</view>
+          <view class="adm-sub">{{item.sub}}</view>
+          <view class="adm-price">
+            <block wx:if="{{item.salePrice}}">
+              <text class="adm-sale">{{item.salePrice}}</text>
+              <text class="adm-was">{{item.price}}</text>
+            </block>
+            <text wx:else class="adm-now">{{item.price}}</text>
+            <text wx:if="{{item.promo}}" class="tag adm-promo">{{item.promo}}</text>
+          </view>
+        </view>
+
+        <!-- catchtap：点开关不会进编辑页 -->
+        <view class="adm-switch" catchtap="noop">
+          <switch checked="{{item.on}}" color="#c25a2e" data-index="{{index}}" bindchange="onToggle" />
+          <text class="adm-switch-txt">{{item.on ? L.statusOn : L.statusOff}}</text>
+        </view>
+      </view>
+
+      <view wx:if="{{loadError}}" class="empty">
+        <view class="empty-ico">📡</view>
+        <view class="empty-title">{{L.offlineTitle}}</view>
+        <view class="empty-desc">{{loadError}}</view>
+        <view class="btn-ghost adm-empty-btn" bindtap="onRetry">{{L.retry}}</view>
+      </view>
+      <view wx:elif="{{!loading && !list.length}}" class="empty">
+        <view class="empty-ico">🧺</view>
+        <view class="empty-title">{{L.emptyTitle}}</view>
+        <view class="empty-desc">{{L.emptyDesc}}</view>
+      </view>
+      <view wx:elif="{{list.length}}" class="adm-foot">
+        {{loading ? L.loading : (noMore ? L.noMore : '')}}
+      </view>
+    </view>
+
+    <!-- 底部：新增按钮 -->
+    <view class="adm-bar safe-bottom">
+      <view class="btn-brand adm-add" bindtap="onAdd">{{L.add}}</view>
+    </view>
+  </block>
+</view>

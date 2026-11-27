@@ -5,40 +5,54 @@
   <view class="cat-search-wrap">
     <view class="searchbar" bindtap="onSearch" hover-class="tap-dim">
       <image class="searchbar-ico" src="/images/icons/search.png" mode="aspectFit" />
-      <text class="searchbar-ph">搜索商品，例如「泡菜」</text>
+      <text class="searchbar-ph">{{L.searchPlaceholder}}</text>
     </view>
   </view>
 
-  <view class="cat-body">
+  <!-- 连不上后端 -->
+  <view wx:if="{{loadError}}" class="empty">
+    <view class="empty-ico">📡</view>
+    <view class="empty-title">{{L.offlineTitle}}</view>
+    <view class="empty-desc">{{L.offlineDesc}}</view>
+    <view class="btn-brand cat-retry" bindtap="onRetry">{{L.retry}}</view>
+  </view>
+
+  <view class="cat-body" wx:else>
     <!-- 左侧分类导航 -->
-    <scroll-view class="cat-nav" scroll-y scroll-into-view="cat-{{activeId}}">
+    <scroll-view class="cat-nav" scroll-y scroll-into-view="cat-{{activeId}}" enhanced="{{true}}" show-scrollbar="{{false}}">
       <view
         wx:for="{{cats}}"
         wx:key="id"
         id="cat-{{item.id}}"
-        class="cat-nav-item {{activeId === item.id ? 'on' : ''}}"
+        class="cat-nav-item {{activeId === item.id ? 'on' : ''}} {{item.id === 'deals' ? 'is-deals' : ''}}"
         data-id="{{item.id}}"
         bindtap="onCatTap"
       >
         <text class="cat-nav-emoji">{{item.emoji}}</text>
         <text class="cat-nav-name">{{item.name}}</text>
       </view>
+      <view class="cat-safe"></view>
     </scroll-view>
 
     <!-- 右侧商品列表 -->
-    <scroll-view class="cat-main" scroll-y>
-      <!-- 分类图（图片位） -->
-      <view class="cat-banner ph">
-        <view class="ph-txt">分类图 · {{activeCat.name}}</view>
-        <view class="ph-hint">750 × 280</view>
+    <scroll-view
+      class="cat-main"
+      scroll-y
+      scroll-top="{{scrollTop}}"
+      lower-threshold="{{300}}"
+      bindscrolltolower="onReachEnd"
+    >
+      <!-- 分类抬头 -->
+      <view class="cat-head">
+        <view class="cat-head-emoji">{{activeCat.emoji}}</view>
+        <view class="cat-head-txt">
+          <view class="cat-head-title">{{activeCat.name}}</view>
+          <view class="cat-head-desc">{{activeCat.desc}}</view>
+        </view>
+        <view class="cat-head-count" wx:if="{{total}}">{{total}}</view>
       </view>
 
-      <view class="cat-main-head">
-        <view class="cat-main-title">{{activeCat.name}}</view>
-        <view class="cat-main-count" wx:if="{{!switching}}">{{goods.length}} 件商品</view>
-      </view>
-
-      <view class="cat-goods" wx:if="{{!switching}}">
+      <view class="cat-goods">
         <view class="cat-goods-cell" wx:for="{{goods}}" wx:key="id">
           <goods-card
             layout="row"
@@ -55,11 +69,15 @@
       <cat-loading
         wx:if="{{switching}}"
         mode="inline"
-        text="小猫去另一排货架看看…"
+        text="{{L.switching}}"
         dots="{{false}}"
       />
 
-      <view class="cat-loading">— 该分类商品陆续上架中 —</view>
+      <view class="cat-foot" wx:if="{{!switching}}">
+        <text wx:if="{{loadingMore || hasMore}}">{{L.loadingMore}}</text>
+        <text wx:elif="{{goods.length}}">{{L.noMore}}</text>
+        <text wx:else>{{L.empty}}</text>
+      </view>
       <view class="cat-safe"></view>
     </scroll-view>
   </view>
@@ -70,6 +88,6 @@
   id="cat-loading"
   mode="page"
   show="{{catShow}}"
-  text="{{catText}}"
-  sub="{{catSub}}"
+  text="{{L.catText}}"
+  sub="{{L.catSub}}"
 />
